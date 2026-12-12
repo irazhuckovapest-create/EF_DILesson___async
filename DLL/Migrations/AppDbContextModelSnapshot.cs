@@ -86,6 +86,39 @@ namespace EF_DILesson.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("EF_DILesson.Models.MovieSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AvailableSeats")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HallName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.ToTable("MovieSessions");
+                });
+
             modelBuilder.Entity("EF_DILesson.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -301,6 +334,17 @@ namespace EF_DILesson.Migrations
                     b.Navigation("Film");
                 });
 
+            modelBuilder.Entity("EF_DILesson.Models.MovieSession", b =>
+                {
+                    b.HasOne("EF_DILesson.Models.Film", "Film")
+                        .WithMany("Sessions")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Film");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -355,6 +399,8 @@ namespace EF_DILesson.Migrations
             modelBuilder.Entity("EF_DILesson.Models.Film", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }

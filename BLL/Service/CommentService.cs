@@ -5,49 +5,47 @@ namespace EF_DILesson.Service
 {
     public class CommentService : ICommentService
     {
-        private readonly ICommentRepository _commentRepository;
-        private readonly IFilmRepository _filmRepository;
+        private readonly ICommentRepository _comments;
+        private readonly IFilmRepository _films;
 
-        public CommentService(ICommentRepository commentRepository, IFilmRepository filmRepository)
+        public CommentService(ICommentRepository comments, IFilmRepository films)
         {
-            _commentRepository = commentRepository;
-            _filmRepository = filmRepository;
+            _comments = comments;
+            _films = films;
         }
 
-        public List<MovieComment> GetCommentsByFilm(int filmId)
+        public async Task<List<MovieComment>> GetCommentsByFilmAsync(int filmId)
         {
-            Film film = _filmRepository.GetById(filmId);
-            if (film == null) return null;
-
-            return _commentRepository.GetByFilmId(filmId);
+            if (await _films.GetByIdAsync(filmId) == null) return null;
+            return await _comments.GetByFilmIdAsync(filmId);
         }
 
-        public MovieComment AddComment(int filmId, MovieComment comment)
+        public async Task<MovieComment> AddCommentAsync(int filmId, MovieComment comment)
         {
-            Film film = _filmRepository.GetById(filmId);
-            if (film == null) return null;
-
+            if (await _films.GetByIdAsync(filmId) == null) return null;
             comment.MovieId = filmId;
             comment.CreatedAt = DateTime.UtcNow;
-
-            _commentRepository.Add(comment);
+            await _comments.AddAsync(comment);
+            await _comments.SaveChangesAsync();
             return comment;
         }
 
-        public MovieComment UpdateComment(int id, MovieComment newData)
+        public async Task<MovieComment> UpdateCommentAsync(int id, MovieComment newData)
         {
-            MovieComment comment = _commentRepository.GetById(id);
+            var comment = await _comments.GetByIdAsync(id);
             if (comment == null) return null;
-
             comment.Text = newData.Text;
-
-            _commentRepository.Update(comment);
+            await _comments.SaveChangesAsync();
             return comment;
         }
 
-        public bool DeleteComment(int id)
+        public async Task<bool> DeleteCommentAsync(int id)
         {
-            return _commentRepository.Delete(id);
+            var comment = await _comments.GetByIdAsync(id);
+            if (comment == null) return false;
+            _comments.Delete(comment);
+            await _comments.SaveChangesAsync();
+            return true;
         }
     }
 }

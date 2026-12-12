@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Login from "./Login";
 import Register from "./Register";
 import Films from "./Films";
+import Schedule from "./Schedule";
 import "./App.css";
 
 function App() {
@@ -29,7 +30,11 @@ function App() {
     }
 
     if (page === "films") {
-        return <Films onLogout={handleLogout} />;
+        return <Films onLogout={handleLogout} onSchedule={() => setPage("schedule")} />;
+    }
+
+    if (page === "schedule") {
+        return <Schedule onBack={() => setPage("films")} />;
     }
 
     if (page === "register") {

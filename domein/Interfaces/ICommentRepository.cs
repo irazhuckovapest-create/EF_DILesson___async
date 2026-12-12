@@ -4,10 +4,10 @@ namespace EF_DILesson.Interfaces
 {
     public interface ICommentRepository
     {
-        List<MovieComment> GetByFilmId(int filmId);
-        MovieComment GetById(int id);
-        void Add(MovieComment comment);
-        void Update(MovieComment comment);
-        bool Delete(int id);
+        Task<List<MovieComment>> GetByFilmIdAsync(int filmId);
+        Task<MovieComment> GetByIdAsync(int id);
+        Task AddAsync(MovieComment comment);
+        void Delete(MovieComment comment);
+        Task SaveChangesAsync();
     }
 }

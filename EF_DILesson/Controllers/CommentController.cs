@@ -28,46 +28,46 @@ namespace EF_DILesson.Controllers
         }
 
         [HttpGet("film/{filmId}")]
-        public ActionResult<List<CommentResponse>> GetByFilm(int filmId)
+        public async Task<ActionResult<List<CommentResponse>>> GetByFilm(int filmId)
         {
-            var comments = _commentService.GetCommentsByFilm(filmId);
+            var comments = await _commentService.GetCommentsByFilmAsync(filmId);
             if (comments == null) return NotFound("Фільм з id " + filmId + " не знайдено");
 
             return Ok(_mapper.Map<List<CommentResponse>>(comments));
         }
 
         [HttpPost("film/{filmId}")]
-        public ActionResult<CommentResponse> Create(int filmId, CreateCommentRequest request)
+        public async Task<ActionResult<CommentResponse>> Create(int filmId, CreateCommentRequest request)
         {
             var res = _createValidator.Validate(request);
             if (!res.IsValid) return BadRequest(res.Errors);
 
             MovieComment comment = _mapper.Map<MovieComment>(request);
 
-            MovieComment created = _commentService.AddComment(filmId, comment);
+            MovieComment created = await _commentService.AddCommentAsync(filmId, comment);
             if (created == null) return NotFound("Фільм з id " + filmId + " не знайдено");
 
             return Ok(_mapper.Map<CommentResponse>(created));
         }
 
         [HttpPut("{id}")]
-        public ActionResult<CommentResponse> Update(int id, UpdateCommentRequest request)
+        public async Task<ActionResult<CommentResponse>> Update(int id, UpdateCommentRequest request)
         {
             var res = _updateValidator.Validate(request);
             if (!res.IsValid) return BadRequest(res.Errors);
 
             MovieComment newData = _mapper.Map<MovieComment>(request);
 
-            MovieComment comment = _commentService.UpdateComment(id, newData);
+            MovieComment comment = await _commentService.UpdateCommentAsync(id, newData);
             if (comment == null) return NotFound("Коментар з id " + id + " не знайдено");
 
             return Ok(_mapper.Map<CommentResponse>(comment));
         }
 
         [HttpDelete("{id}")]
-        public ActionResult Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
-            bool deleted = _commentService.DeleteComment(id);
+            bool deleted = await _commentService.DeleteCommentAsync(id);
             if (!deleted) return NotFound("Коментар з id " + id + " не знайдено");
             return NoContent();
         }

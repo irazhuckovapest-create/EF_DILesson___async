@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import FilmSessions from "./FilmSessions";
 
 const API = "https://localhost:7150/api";
 
@@ -15,7 +16,8 @@ const DEFAULT_GENRES = [
 const noImage =
     "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='450'><rect width='100%' height='100%' fill='%23141416'/><text x='50%' y='50%' fill='%238d8a83' font-family='sans-serif' font-size='16' text-anchor='middle'>No Poster</text></svg>";
 
-function Films({ onLogout }) {
+function Films({ onLogout, onSchedule }) {
+    const [selectedFilm, setSelectedFilm] = useState(null);
     const [films, setFilms] = useState([]);
     const [genres, setGenres] = useState(DEFAULT_GENRES);
     const [listError, setListError] = useState("");
@@ -268,7 +270,8 @@ function Films({ onLogout }) {
         try {
             const response = await fetch(API + "/Film/" + id, { method: "DELETE" });
             if (!response.ok) {
-                setListError("Не вдалося видалити фільм");
+                const data = await response.json().catch(() => null);
+                window.alert(Array.isArray(data) ? data[0].errorMessage : "Не вдалося видалити фільм");
                 return;
             }
             handleSearch();
@@ -285,6 +288,7 @@ function Films({ onLogout }) {
                     <h1>My Films</h1>
                 </div>
                 <div className="top-buttons">
+                    <button onClick={onSchedule}>Афіша</button>
                     <button onClick={() => setShowForm(!showForm)}>
                         {showForm ? "Close Form" : "+ Add Film"}
                     </button>
@@ -415,6 +419,7 @@ function Films({ onLogout }) {
                             </p>
                             <p>{film.description}</p>
                             <div className="card-actions">
+                                <button onClick={() => setSelectedFilm(film)}>Сеанси</button>
                                 <a className="watch-link" href={film.movieUrl}
                                     target="_blank" rel="noreferrer">
                                     Дивитися
@@ -429,6 +434,10 @@ function Films({ onLogout }) {
                     </article>
                 ))}
             </div>
+
+            {selectedFilm && (
+                <FilmSessions film={selectedFilm} onClose={() => setSelectedFilm(null)} />
+            )}
         </div>
     );
 }

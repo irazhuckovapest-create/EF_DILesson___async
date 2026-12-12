@@ -14,6 +14,8 @@ namespace EF_DILesson
         public DbSet<Film> Films { get; set; }
         public DbSet<MovieComment> Comments { get; set; }
 
+        public DbSet<MovieSession> MovieSessions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -22,6 +24,17 @@ namespace EF_DILesson
                 .HasMany(f => f.Comments)
                 .WithOne(c => c.Film)
                 .HasForeignKey(c => c.MovieId);
+            modelBuilder.Entity<MovieSession>(e =>
+            {
+                e.HasOne(s => s.Film)
+                 .WithMany(f => f.Sessions)
+                 .HasForeignKey(s => s.MovieId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+                e.Property(s => s.HallName).IsRequired().HasMaxLength(100);
+                e.Property(s => s.Price).HasPrecision(10, 2);
+            });
         }
+
     }
 }

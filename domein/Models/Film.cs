@@ -13,5 +13,7 @@
         public double Rating { get; set; }
 
         public List<MovieComment> Comments { get; set; } = new List<MovieComment>();
+
+        public List<MovieSession> Sessions { get; set; } = new List<MovieSession>();
     }
 }

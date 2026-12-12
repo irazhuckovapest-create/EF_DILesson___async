@@ -3,13 +3,15 @@ using EF_DILesson.Models;
 
 namespace EF_DILesson.Interfaces
 {
+    public enum DeleteFilmStatus { Deleted, NotFound, HasFutureSessions }
+
     public interface IFilmService
     {
-        List<Film> GetAllFilms();
-        Film GetFilmById(int id);
-        void AddFilm(Film film);
-        Film UpdateFilm(int id, Film newData);
-        bool DeleteFilm(int id);
-        List<Film> SearchFilms(FilmFilterDto filter);
+        Task<List<Film>> GetAllFilmsAsync();
+        Task<Film> GetFilmByIdAsync(int id);
+        Task AddFilmAsync(Film film);
+        Task<Film> UpdateFilmAsync(int id, Film newData);
+        Task<DeleteFilmStatus> DeleteFilmAsync(int id);
+        Task<List<Film>> SearchFilmsAsync(FilmFilterDto filter);
     }
 }

@@ -47,6 +47,8 @@ builder.Services.AddScoped<IFilmRepository, FilmRepository>();
 builder.Services.AddScoped<IFilmService, FilmService>();
 builder.Services.AddScoped<ICommentRepository, CommentRepository>();
 builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IMovieSessionRepository, MovieSessionRepository>();
+builder.Services.AddScoped<IMovieSessionService, MovieSessionService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateMovieRequestValidator>();
 
@@ -74,9 +76,9 @@ app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "MovieApi"));
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-   context.Database.Migrate();
+    await context.Database.MigrateAsync();
 
-    if (!context.Films.Any())
+    if (!await context.Films.AnyAsync())
     {
         context.Films.Add(new Film
         {
@@ -128,10 +130,10 @@ using (var scope = app.Services.CreateScope())
             Rating = 9.2
         });
 
-        context.SaveChanges();
+        await context.SaveChangesAsync();
     }
 
-    if (!context.Films.Any(f => f.Title == "Інша мама"))
+    if (!await context.Films.AnyAsync(f => f.Title == "Інша мама"))
     {
         context.Films.Add(new Film
         {
@@ -143,7 +145,7 @@ using (var scope = app.Services.CreateScope())
             Rating = 7.4
         });
 
-        context.SaveChanges();
+        await context.SaveChangesAsync();
     }
 
     var extraFilms = new List<Film>
@@ -188,13 +190,13 @@ using (var scope = app.Services.CreateScope())
 
     foreach (var film in extraFilms)
     {
-        if (!context.Films.Any(f => f.Title == film.Title))
+        if (!await context.Films.AnyAsync(f => f.Title == film.Title))
         {
             context.Films.Add(film);
         }
     }
 
-    context.SaveChanges();
+    await context.SaveChangesAsync();
 
     var genreData = new (string Title, string Genre, string Country)[]
     {
@@ -212,7 +214,7 @@ using (var scope = app.Services.CreateScope())
 
     foreach (var g in genreData)
     {
-        var film = context.Films.FirstOrDefault(f => f.Title == g.Title && string.IsNullOrEmpty(f.Genre));
+        var film = await context.Films.FirstOrDefaultAsync(f => f.Title == g.Title && string.IsNullOrEmpty(f.Genre));
         if (film != null)
         {
             film.Genre = g.Genre;
@@ -220,11 +222,11 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    context.SaveChanges();
+    await context.SaveChangesAsync();
 }
 
 app.UseHttpsRedirection();
 app.UseCors("AllowReact");
 app.UseAuthorization();
 app.MapControllers();
-app.Run();
+await app.RunAsync();

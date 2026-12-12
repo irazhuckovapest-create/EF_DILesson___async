@@ -7,31 +7,27 @@ namespace EF_DILesson.Service
 {
     public class FilmService : IFilmService
     {
-        private readonly IFilmRepository _filmRepository;
+        private readonly IFilmRepository _films;
+        private readonly IMovieSessionRepository _sessions;
 
-        public FilmService(IFilmRepository filmRepository)
+        public FilmService(IFilmRepository films, IMovieSessionRepository sessions)
         {
-            _filmRepository = filmRepository;
+            _films = films;
+            _sessions = sessions;
         }
 
-        public List<Film> GetAllFilms()
+        public Task<List<Film>> GetAllFilmsAsync() => _films.GetAllAsync();
+        public Task<Film> GetFilmByIdAsync(int id) => _films.GetByIdAsync(id);
+
+        public async Task AddFilmAsync(Film film)
         {
-            return _filmRepository.GetAll();
+            await _films.AddAsync(film);
+            await _films.SaveChangesAsync();
         }
 
-        public Film GetFilmById(int id)
+        public async Task<Film> UpdateFilmAsync(int id, Film newData)
         {
-            return _filmRepository.GetById(id);
-        }
-
-        public void AddFilm(Film film)
-        {
-            _filmRepository.Add(film);
-        }
-
-        public Film UpdateFilm(int id, Film newData)
-        {
-            Film film = _filmRepository.GetById(id);
+            var film = await _films.GetByIdAsync(id);
             if (film == null) return null;
 
             film.Title = newData.Title;
@@ -43,16 +39,23 @@ namespace EF_DILesson.Service
             film.ReleaseYear = newData.ReleaseYear;
             film.Rating = newData.Rating;
 
-            _filmRepository.Update(film);
+            _films.Update(film);
+            await _films.SaveChangesAsync();
             return film;
         }
 
-        public bool DeleteFilm(int id)
+        public async Task<DeleteFilmStatus> DeleteFilmAsync(int id)
         {
-            return _filmRepository.Delete(id);
+            var film = await _films.GetByIdAsync(id);
+            if (film == null) return DeleteFilmStatus.NotFound;
+            if (await _sessions.HasFutureSessionsAsync(id)) return DeleteFilmStatus.HasFutureSessions;
+
+            _films.Delete(film);
+            await _films.SaveChangesAsync();
+            return DeleteFilmStatus.Deleted;
         }
 
-        public List<Film> SearchFilms(FilmFilterDto filter)
+        public Task<List<Film>> SearchFilmsAsync(FilmFilterDto filter)
         {
             int? id = filter.Id;
             int? year = filter.Year;
@@ -60,6 +63,7 @@ namespace EF_DILesson.Service
             string genre = filter.Genre?.Trim() ?? "";
             string country = filter.Country?.Trim() ?? "";
             string keyword = filter.Keyword?.Trim() ?? "";
+
             Expression<Func<Film, bool>> predicate = f =>
                 (id == null || f.Id == id) &&
                 (title == "" || f.Title.Contains(title)) &&
@@ -68,7 +72,7 @@ namespace EF_DILesson.Service
                 (country == "" || f.Country == country) &&
                 (keyword == "" || f.Title.Contains(keyword) || f.Description.Contains(keyword));
 
-            return _filmRepository.SearchByCondition(predicate);
+            return _films.SearchByConditionAsync(predicate);
         }
     }
 }

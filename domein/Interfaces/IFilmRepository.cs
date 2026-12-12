@@ -5,11 +5,12 @@ namespace EF_DILesson.Interfaces
 {
     public interface IFilmRepository
     {
-        List<Film> GetAll();
-        Film GetById(int id);
-        void Add(Film film);
+        Task<List<Film>> GetAllAsync();
+        Task<Film> GetByIdAsync(int id);
+        Task<List<Film>> SearchByConditionAsync(Expression<Func<Film, bool>> predicate);
+        Task AddAsync(Film film);
         void Update(Film film);
-        bool Delete(int id);
-        List<Film> SearchByCondition(Expression<Func<Film, bool>> predicate);
+        void Delete(Film film);
+        Task SaveChangesAsync();
     }
 }
